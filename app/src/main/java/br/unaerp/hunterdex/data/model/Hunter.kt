@@ -22,22 +22,40 @@ data class Hunter(
 
 /** Os seis tipos de Nen. O valor no JSON é mapeado pelo [SerialName]. */
 @Serializable
-enum class NenType(val label: String) {
+enum class NenType(val label: String, val summary: String) {
     @SerialName("intensificacao")
-    INTENSIFICACAO("Intensificação"),
+    INTENSIFICACAO(
+        "Intensificação",
+        "Fortalece o próprio corpo e objetos. É o tipo mais equilibrado para ataque e defesa.",
+    ),
 
     @SerialName("transformacao")
-    TRANSFORMACAO("Transformação"),
+    TRANSFORMACAO(
+        "Transformação",
+        "Muda as propriedades da aura, imitando coisas como eletricidade ou borracha.",
+    ),
 
     @SerialName("emissao")
-    EMISSAO("Emissão"),
+    EMISSAO(
+        "Emissão",
+        "Separa a aura do corpo e a lança à distância sem que ela perca a força.",
+    ),
 
     @SerialName("materializacao")
-    MATERIALIZACAO("Materialização"),
+    MATERIALIZACAO(
+        "Materialização",
+        "Cria objetos físicos a partir da aura, geralmente com regras e condições próprias.",
+    ),
 
     @SerialName("manipulacao")
-    MANIPULACAO("Manipulação"),
+    MANIPULACAO(
+        "Manipulação",
+        "Controla seres vivos ou objetos por meio da aura.",
+    ),
 
     @SerialName("especializacao")
-    ESPECIALIZACAO("Especialização"),
+    ESPECIALIZACAO(
+        "Especialização",
+        "Habilidades únicas que não se encaixam em nenhum outro tipo.",
+    ),
 }

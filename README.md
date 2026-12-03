@@ -9,6 +9,8 @@ com arquitetura **MVVM** e navegação com **Navigation 3** em uma única `Activ
 ## Funcionalidades
 
 - Lista de personagens (`LazyColumn`) carregada de forma assíncrona com coroutines.
+- Tela de detalhe do personagem (idade, afiliação, descrição e explicação do seu tipo de Nen),
+  aberta pelo Navigation 3 passando o id do personagem dentro da rota `HunterDetailRoute`.
 - Feedback para cada estado da operação: carregando, erro (com botão "Tentar novamente"), lista vazia e sucesso.
 - Dados em JSON desserializados com `kotlinx.serialization`.
 - Campos opcionais (`Int?`, `String?`, `NenType?`) tratados com valores padrão na interface.
@@ -25,7 +27,8 @@ app/src/main/java/br/unaerp/hunterdex/
 └── ui/
     ├── UiState.kt             # Loading / Empty / Error / Success
     ├── navigation/            # Rotas (NavKey) e NavDisplay do Navigation 3
-    ├── hunters/               # Tela de lista + HunterListViewModel
+    ├── components/            # Componentes reaproveitados (avatar, badge de Nen, estados)
+    ├── hunters/               # Telas de lista e detalhe + seus ViewModels
     └── theme/                 # Cores e tema Material 3
 ```
 

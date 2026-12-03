@@ -7,6 +7,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import br.unaerp.hunterdex.ui.hunters.HunterDetailScreen
+import br.unaerp.hunterdex.ui.hunters.HunterDetailViewModel
 import br.unaerp.hunterdex.ui.hunters.HunterListScreen
 import br.unaerp.hunterdex.ui.hunters.HunterListViewModel
 
@@ -30,7 +32,16 @@ fun AppNavigation() {
         ),
         entryProvider = entryProvider {
             entry<HunterListRoute> {
-                HunterListScreen(viewModel = viewModel(factory = HunterListViewModel.Factory))
+                HunterListScreen(
+                    viewModel = viewModel(factory = HunterListViewModel.Factory),
+                    onHunterClick = { hunterId -> backStack.add(HunterDetailRoute(hunterId)) },
+                )
+            }
+            entry<HunterDetailRoute> { route ->
+                HunterDetailScreen(
+                    viewModel = viewModel(factory = HunterDetailViewModel.factory(route.hunterId)),
+                    onBack = { backStack.removeLastOrNull() },
+                )
             }
         },
     )
