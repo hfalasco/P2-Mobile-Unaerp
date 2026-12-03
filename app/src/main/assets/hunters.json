@@ -1,0 +1,98 @@
+[
+  {
+    "id": 1,
+    "name": "Gon Freecss",
+    "age": 12,
+    "nen_type": "intensificacao",
+    "affiliation": "Hunter Profissional",
+    "description": "Garoto da Ilha Baleia que virou Hunter para encontrar o pai. Teimoso, otimista e com instintos quase selvagens."
+  },
+  {
+    "id": 2,
+    "name": "Killua Zoldyck",
+    "age": 12,
+    "nen_type": "transformacao",
+    "affiliation": "Família Zoldyck",
+    "description": "Herdeiro de uma família de assassinos que decidiu seguir o próprio caminho. Transforma sua aura em eletricidade."
+  },
+  {
+    "id": 3,
+    "name": "Kurapika",
+    "age": 17,
+    "nen_type": "materializacao",
+    "affiliation": "Clã Kurta",
+    "description": "Último sobrevivente do clã Kurta. Calmo e estratégico, cria correntes de Nen para buscar justiça pelo seu povo."
+  },
+  {
+    "id": 4,
+    "name": "Leorio Paradinight",
+    "age": 19,
+    "nen_type": "emissao",
+    "affiliation": "Hunter Profissional",
+    "description": "Sonha em ser médico para atender quem não pode pagar. Explosivo por fora, mas leal e de bom coração."
+  },
+  {
+    "id": 5,
+    "name": "Hisoka Morow",
+    "age": 28,
+    "nen_type": "transformacao",
+    "affiliation": "Ex-Trupe Fantasma",
+    "description": "Mágico imprevisível que vive atrás de oponentes fortes. Sua aura pode ser elástica como chiclete."
+  },
+  {
+    "id": 6,
+    "name": "Isaac Netero",
+    "age": null,
+    "nen_type": "intensificacao",
+    "affiliation": "Associação Hunter",
+    "description": "Presidente da Associação Hunter e um dos lutadores mais fortes que já existiram, apesar da idade avançada."
+  },
+  {
+    "id": 7,
+    "name": "Chrollo Lucilfer",
+    "age": 26,
+    "nen_type": "especializacao",
+    "affiliation": "Trupe Fantasma",
+    "description": "Líder da Trupe Fantasma. Frio e carismático, consegue roubar habilidades de Nen de outras pessoas."
+  },
+  {
+    "id": 8,
+    "name": "Biscuit Krueger",
+    "age": 57,
+    "nen_type": "transformacao",
+    "affiliation": "Hunter Profissional",
+    "description": "Mestra experiente que parece uma garota. Treinou Gon e Killua durante o arco de Greed Island."
+  },
+  {
+    "id": 9,
+    "name": "Illumi Zoldyck",
+    "age": 24,
+    "nen_type": "manipulacao",
+    "affiliation": "Família Zoldyck",
+    "description": "Irmão mais velho de Killua. Usa agulhas de Nen para controlar pessoas e é extremamente protetor à sua maneira."
+  },
+  {
+    "id": 10,
+    "name": "Kite",
+    "age": null,
+    "nen_type": "materializacao",
+    "affiliation": "Hunter Profissional",
+    "description": "Aprendiz de Ging que serviu de mentor para Gon. Usa uma arma que muda de forma a cada invocação."
+  },
+  {
+    "id": 11,
+    "name": "Ging Freecss",
+    "age": 32,
+    "nen_type": null,
+    "affiliation": "Associação Hunter",
+    "description": "Pai de Gon e um dos Hunters mais talentosos do mundo. Vive viajando e é bem difícil de encontrar."
+  },
+  {
+    "id": 12,
+    "name": "Meruem",
+    "age": null,
+    "nen_type": null,
+    "affiliation": "Formigas Quimera",
+    "description": "Rei das Formigas Quimera. Nasceu com uma força absurda e foi mudando sua visão do mundo ao longo da história."
+  }
+]

@@ -1,0 +1,19 @@
+# Gradle / Android Studio
+*.iml
+.gradle
+.kotlin
+/build
+/app/build
+/captures
+.externalNativeBuild
+.cxx
+.idea/
+.DS_Store
+
+# Configuração local (caminho do SDK) — nunca versionar
+local.properties
+
+# Credenciais e chaves — nunca versionar
+secrets.properties
+*.keystore
+*.jks

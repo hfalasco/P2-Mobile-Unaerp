@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema base mínimo; as cores e a tipografia de verdade ficam no tema Compose (ui/theme). -->
+    <style name="Theme.HunterDex" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
