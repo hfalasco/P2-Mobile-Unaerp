@@ -7,6 +7,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import br.unaerp.hunterdex.ui.favorites.FavoritesScreen
+import br.unaerp.hunterdex.ui.favorites.FavoritesViewModel
 import br.unaerp.hunterdex.ui.hunters.HunterDetailScreen
 import br.unaerp.hunterdex.ui.hunters.HunterDetailViewModel
 import br.unaerp.hunterdex.ui.hunters.HunterListScreen
@@ -34,6 +36,14 @@ fun AppNavigation() {
             entry<HunterListRoute> {
                 HunterListScreen(
                     viewModel = viewModel(factory = HunterListViewModel.Factory),
+                    onHunterClick = { hunterId -> backStack.add(HunterDetailRoute(hunterId)) },
+                    onFavoritesClick = { backStack.add(FavoritesRoute) },
+                )
+            }
+            entry<FavoritesRoute> {
+                FavoritesScreen(
+                    viewModel = viewModel(factory = FavoritesViewModel.Factory),
+                    onBack = { backStack.removeLastOrNull() },
                     onHunterClick = { hunterId -> backStack.add(HunterDetailRoute(hunterId)) },
                 )
             }

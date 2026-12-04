@@ -11,6 +11,9 @@ com arquitetura **MVVM** e navegação com **Navigation 3** em uma única `Activ
 - Lista de personagens (`LazyColumn`) carregada de forma assíncrona com coroutines.
 - Tela de detalhe do personagem (idade, afiliação, descrição e explicação do seu tipo de Nen),
   aberta pelo Navigation 3 passando o id do personagem dentro da rota `HunterDetailRoute`.
+- Favoritos: a estrela no detalhe salva o personagem no arquivo `favorites.json`, no armazenamento
+  interno do app (**serialização**). Ao abrir o app, o arquivo é lido de volta (**desserialização**)
+  e a tela de Favoritos lista os personagens salvos, com estado vazio quando não há nenhum.
 - Feedback para cada estado da operação: carregando, erro (com botão "Tentar novamente"), lista vazia e sucesso.
 - Dados em JSON desserializados com `kotlinx.serialization`.
 - Campos opcionais (`Int?`, `String?`, `NenType?`) tratados com valores padrão na interface.
@@ -22,13 +25,15 @@ app/src/main/java/br/unaerp/hunterdex/
 ├── MainActivity.kt            # Única Activity: só chama o tema e a navegação
 ├── HunterDexApplication.kt    # Container simples de dependências (repositório)
 ├── data/
-│   ├── model/Hunter.kt        # Modelo @Serializable + enum NenType
-│   └── HunterRepository.kt    # Lê e desserializa o JSON em Dispatchers.IO
+│   ├── model/                 # Hunter, FavoriteHunter e enum NenType (@Serializable)
+│   ├── HunterRepository.kt    # Lê e desserializa hunters.json em Dispatchers.IO
+│   └── FavoritesRepository.kt # Lê/grava favorites.json (encode/decode) em Dispatchers.IO
 └── ui/
     ├── UiState.kt             # Loading / Empty / Error / Success
     ├── navigation/            # Rotas (NavKey) e NavDisplay do Navigation 3
     ├── components/            # Componentes reaproveitados (avatar, badge de Nen, estados)
     ├── hunters/               # Telas de lista e detalhe + seus ViewModels
+    ├── favorites/             # Tela de favoritos + FavoritesViewModel
     └── theme/                 # Cores e tema Material 3
 ```
 

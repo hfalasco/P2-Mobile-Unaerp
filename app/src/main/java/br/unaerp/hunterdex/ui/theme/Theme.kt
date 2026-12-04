@@ -13,6 +13,9 @@ private val HunterGreen = Color(0xFF2E7D32)
 private val HunterGreenLight = Color(0xFF81C784)
 private val LeafAccent = Color(0xFFF9A825)
 
+/** Amarelo da estrela de favorito. */
+val FavoriteYellow = Color(0xFFF2B705)
+
 private val LightColors = lightColorScheme(
     primary = HunterGreen,
     secondary = Color(0xFF4E6352),

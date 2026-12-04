@@ -22,7 +22,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -42,6 +46,7 @@ import br.unaerp.hunterdex.ui.components.ErrorMessage
 import br.unaerp.hunterdex.ui.components.HunterAvatar
 import br.unaerp.hunterdex.ui.components.LoadingMessage
 import br.unaerp.hunterdex.ui.components.NenBadge
+import br.unaerp.hunterdex.ui.theme.FavoriteYellow
 import br.unaerp.hunterdex.ui.theme.HunterDexTheme
 import br.unaerp.hunterdex.ui.theme.color
 
@@ -51,24 +56,65 @@ fun HunterDetailScreen(
     onBack: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    HunterDetailContent(uiState = uiState, onBack = onBack, onRetry = viewModel::loadHunter)
+    val isFavorite by viewModel.isFavorite.collectAsStateWithLifecycle()
+    val message by viewModel.message.collectAsStateWithLifecycle()
+
+    HunterDetailContent(
+        uiState = uiState,
+        isFavorite = isFavorite,
+        message = message,
+        onBack = onBack,
+        onRetry = viewModel::loadHunter,
+        onToggleFavorite = viewModel::toggleFavorite,
+        onMessageShown = viewModel::onMessageShown,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HunterDetailContent(
     uiState: UiState<Hunter>,
+    isFavorite: Boolean,
+    message: String?,
     onBack: () -> Unit,
     onRetry: () -> Unit,
+    onToggleFavorite: () -> Unit,
+    onMessageShown: () -> Unit,
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    // Mostra a mensagem do ViewModel uma única vez e avisa que ela já foi exibida.
+    LaunchedEffect(message) {
+        if (message != null) {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(message)
+            onMessageShown()
+        }
+    }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text((uiState as? UiState.Success)?.data?.name ?: "Detalhes") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Voltar")
+                    }
+                },
+                actions = {
+                    // Só dá para favoritar depois que o personagem carregou.
+                    if (uiState is UiState.Success) {
+                        IconButton(onClick = onToggleFavorite) {
+                            Icon(
+                                painter = painterResource(
+                                    if (isFavorite) R.drawable.ic_star else R.drawable.ic_star_border
+                                ),
+                                contentDescription = if (isFavorite) "Remover dos favoritos" else "Adicionar aos favoritos",
+                                tint = if (isFavorite) FavoriteYellow else MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
                     }
                 },
             )
@@ -193,8 +239,12 @@ private fun HunterDetailPreview() {
             uiState = UiState.Success(
                 Hunter(2, "Killua Zoldyck", 12, NenType.TRANSFORMACAO, "Família Zoldyck", "Herdeiro de uma família de assassinos.")
             ),
+            isFavorite = true,
+            message = null,
             onBack = {},
             onRetry = {},
+            onToggleFavorite = {},
+            onMessageShown = {},
         )
     }
 }

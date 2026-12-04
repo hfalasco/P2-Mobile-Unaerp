@@ -13,3 +13,7 @@ data object HunterListRoute : NavKey
 /** Detalhe de um personagem. O argumento da tela vai dentro da própria rota. */
 @Serializable
 data class HunterDetailRoute(val hunterId: Int) : NavKey
+
+/** Lista de personagens favoritos, salvos em arquivo JSON. */
+@Serializable
+data object FavoritesRoute : NavKey

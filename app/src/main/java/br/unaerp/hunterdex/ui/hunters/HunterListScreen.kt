@@ -15,6 +15,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -23,11 +25,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import br.unaerp.hunterdex.R
 import br.unaerp.hunterdex.data.model.Hunter
 import br.unaerp.hunterdex.data.model.NenType
 import br.unaerp.hunterdex.ui.UiState
@@ -36,6 +40,7 @@ import br.unaerp.hunterdex.ui.components.ErrorMessage
 import br.unaerp.hunterdex.ui.components.HunterAvatar
 import br.unaerp.hunterdex.ui.components.LoadingMessage
 import br.unaerp.hunterdex.ui.components.NenBadge
+import br.unaerp.hunterdex.ui.theme.FavoriteYellow
 import br.unaerp.hunterdex.ui.theme.HunterDexTheme
 
 /** Versão "com estado": pega o estado do ViewModel e repassa para a versão sem estado. */
@@ -43,12 +48,14 @@ import br.unaerp.hunterdex.ui.theme.HunterDexTheme
 fun HunterListScreen(
     viewModel: HunterListViewModel,
     onHunterClick: (Int) -> Unit,
+    onFavoritesClick: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     HunterListContent(
         uiState = uiState,
         onRetry = viewModel::loadHunters,
         onHunterClick = onHunterClick,
+        onFavoritesClick = onFavoritesClick,
     )
 }
 
@@ -58,10 +65,24 @@ fun HunterListContent(
     uiState: UiState<List<Hunter>>,
     onRetry: () -> Unit,
     onHunterClick: (Int) -> Unit,
+    onFavoritesClick: () -> Unit,
 ) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        topBar = { TopAppBar(title = { Text("HunterDex") }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("HunterDex") },
+                actions = {
+                    IconButton(onClick = onFavoritesClick) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_star),
+                            contentDescription = "Ver favoritos",
+                            tint = FavoriteYellow,
+                        )
+                    }
+                },
+            )
+        },
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -152,6 +173,7 @@ private fun HunterListPreview() {
             ),
             onRetry = {},
             onHunterClick = {},
+            onFavoritesClick = {},
         )
     }
 }
