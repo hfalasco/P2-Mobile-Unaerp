@@ -48,33 +48,69 @@ app/src/main/java/br/unaerp/hunterdex/
 
 ## Pré-requisitos
 
-- **Android Studio** (versão recente, com suporte a AGP 9.4).
+- **Android Studio** na versão estável mais recente (o projeto usa Android Gradle Plugin 9.4 e Gradle 9.9;
+  versões antigas do Android Studio não abrem o projeto).
 - **JDK 25** — o projeto já configura o Gradle para rodar com JDK 25
   (`gradle/gradle-daemon-jvm.properties`). Se ele não estiver instalado, o Gradle baixa automaticamente.
-- **Android SDK 37** (compileSdk/targetSdk 37) e um dispositivo/emulador com **Android 13 (API 33)** ou superior.
+- **Android SDK Platform 37** (compileSdk/targetSdk 37), instalado pelo **SDK Manager** do Android Studio.
+- Um dispositivo ou emulador com **Android 13 (API 33)** ou superior.
+- Internet na primeira compilação, para o Gradle baixar as dependências.
 
 ## Como compilar e executar
 
 1. Clone o repositório:
    ```bash
-   git clone <url-deste-repositorio>
+   git clone https://github.com/hfalasco/P2-Mobile-Unaerp.git
    ```
-2. No Android Studio, vá em **File > Open** e selecione a pasta do projeto.
-3. Aguarde o **Gradle Sync** terminar.
+2. No Android Studio, vá em **File > Open** e selecione a pasta `P2-Mobile-Unaerp`.
+3. Aguarde o **Gradle Sync** terminar (na primeira vez pode levar alguns minutos).
 4. Selecione um emulador ou dispositivo e clique em **Run ▶** (configuração `app`).
 
-Pelo terminal também funciona:
+Não há nenhuma configuração local para fazer: o app não usa chaves nem senhas.
 
-```bash
-./gradlew assembleDebug        # Linux/macOS
-gradlew.bat assembleDebug      # Windows
+### Pelo terminal (opcional)
+
+Fora do Android Studio, o Gradle precisa saber onde está o Android SDK. Abrir o projeto uma vez
+no Android Studio já resolve isso (ele cria o `local.properties` sozinho). Sem abrir, defina a
+variável `ANDROID_HOME` antes de compilar:
+
+```powershell
+# Windows (PowerShell)
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+.\gradlew.bat assembleDebug
 ```
 
-> ### ⚠️ Deu erro ao abrir ou compilar?
-> Clique em **Sync Project with Gradle Files** (ícone do elefante 🐘 no canto superior direito
-> do Android Studio, ou **File > Sync Project with Gradle Files**) e rode de novo.
-> Se continuar, confira em **Settings > Build, Execution, Deployment > Build Tools > Gradle**
-> se o **Gradle JDK** está em **JDK 25**.
+```bash
+# Linux/macOS
+export ANDROID_HOME="$HOME/Android/Sdk"      # macOS: $HOME/Library/Android/sdk
+./gradlew assembleDebug
+```
+
+O APK fica em `app/build/outputs/apk/debug/app-debug.apk`.
+
+## ⚠️ Deu erro? Soluções
+
+| Erro | O que fazer |
+| --- | --- |
+| Qualquer erro logo ao abrir o projeto ou no Gradle Sync | Clique em **Sync Project with Gradle Files** (ícone do elefante 🐘 no canto superior direito, ou **File > Sync Project with Gradle Files**) e rode de novo. |
+| `The project is using an incompatible version (AGP 9.4...) of the Android Gradle plugin` | O Android Studio está desatualizado. Atualize em **Help > Check for Updates** e abra o projeto de novo. |
+| Erro mencionando JDK/Java ou `toolchain` | Em **Settings > Build, Execution, Deployment > Build Tools > Gradle**, deixe o **Gradle JDK** em **JDK 25** (se não houver, use **Download JDK...** e escolha a versão 25). Depois faça o Sync. |
+| `Failed to find target with hash string 'android-37'` ou pedido para aceitar licenças do SDK | Abra **Tools > SDK Manager**, marque **Android 37** na aba *SDK Platforms*, clique em **Apply** e aceite as licenças. Depois faça o Sync. |
+| `SDK location not found` (só pelo terminal) | Defina `ANDROID_HOME` como mostrado em [Pelo terminal](#pelo-terminal-opcional), ou abra o projeto uma vez no Android Studio. |
+| O botão **Run ▶** está desabilitado ou não há dispositivo | Crie um emulador em **Tools > Device Manager > Create Virtual Device** com Android 13 (API 33) ou superior. |
+
+## Onde cada requisito do trabalho está
+
+| Requisito | Onde |
+| --- | --- |
+| 3+ telas em Compose, sem XML de layout | `HunterListScreen`, `HunterDetailScreen`, `FavoritesScreen` (não existe `res/layout`) |
+| `LazyColumn` / `LazyRow` | Lista de hunters e de favoritos (`LazyColumn`); chips de tipo de Nen (`LazyRow`) |
+| ViewModel | `HunterListViewModel`, `HunterDetailViewModel`, `FavoritesViewModel` (estado em `StateFlow`) |
+| Coroutines | Leitura de `hunters.json` e leitura/gravação de `favorites.json` em `Dispatchers.IO`, chamadas no `viewModelScope` |
+| Feedback de estados | `UiState` (Loading / Empty / Error / Success) tratado com `when` em todas as telas |
+| Navigation 3, uma Activity | `MainActivity` + `ui/navigation/AppNavigation.kt` (`NavDisplay` e rotas `NavKey`) |
+| Valores opcionais | `Hunter.age: Int?`, `affiliation: String?`, `nenType: NenType?`, `getHunter(): Hunter?` com `?:` e `?.let` |
+| kotlinx.serialization | `hunters.json` desserializado; `favorites.json` serializado e desserializado; rotas `@Serializable` |
 
 ## Dados sensíveis
 
