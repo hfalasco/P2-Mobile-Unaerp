@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Tema base mínimo; as cores e a tipografia de verdade ficam no tema Compose (ui/theme). -->
-    <style name="Theme.HunterDex" parent="android:Theme.Material.Light.NoActionBar" />
+    <!--
+        Tema base mínimo; as cores e a tipografia de verdade ficam no tema Compose (ui/theme).
+        Aqui só ajustamos o que aparece antes do Compose desenhar a primeira tela:
+        a splash screen do sistema (Android 12+) e o fundo da janela.
+    -->
+    <style name="Theme.HunterDex" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    </style>
 </resources>

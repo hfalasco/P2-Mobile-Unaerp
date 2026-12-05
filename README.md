@@ -9,6 +9,8 @@ com arquitetura **MVVM** e navegação com **Navigation 3** em uma única `Activ
 ## Funcionalidades
 
 - Lista de personagens (`LazyColumn`) carregada de forma assíncrona com coroutines.
+- Busca por nome ou afiliação (sem diferenciar maiúsculas nem acentos) e filtro por tipo de Nen
+  com chips em uma `LazyRow`. O `HunterListViewModel` junta a lista, a busca e o filtro com `combine`.
 - Tela de detalhe do personagem (idade, afiliação, descrição e explicação do seu tipo de Nen),
   aberta pelo Navigation 3 passando o id do personagem dentro da rota `HunterDetailRoute`.
 - Favoritos: a estrela no detalhe salva o personagem no arquivo `favorites.json`, no armazenamento
@@ -17,6 +19,9 @@ com arquitetura **MVVM** e navegação com **Navigation 3** em uma única `Activ
 - Feedback para cada estado da operação: carregando, erro (com botão "Tentar novamente"), lista vazia e sucesso.
 - Dados em JSON desserializados com `kotlinx.serialization`.
 - Campos opcionais (`Int?`, `String?`, `NenType?`) tratados com valores padrão na interface.
+- Ícone próprio (ícone adaptativo em vetor, com versão monocromática para os ícones temáticos do
+  Android 13+): hexágono com as cores dos seis tipos de Nen e um "H" no centro. A splash screen
+  usa o mesmo ícone sobre o verde do tema, e no modo escuro a janela já abre escura.
 
 ## Arquitetura (MVVM)
 
