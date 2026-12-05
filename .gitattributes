@@ -1,0 +1,5 @@
+# Garante quebras de linha corretas em qualquer sistema, mesmo clonando no Windows.
+# O script do Gradle para Linux/macOS precisa de LF; o do Windows, de CRLF.
+gradlew        text eol=lf
+*.bat          text eol=crlf
+*.jar          binary

@@ -96,6 +96,7 @@ O APK fica em `app/build/outputs/apk/debug/app-debug.apk`.
 | `The project is using an incompatible version (AGP 9.4...) of the Android Gradle plugin` | O Android Studio está desatualizado. Atualize em **Help > Check for Updates** e abra o projeto de novo. |
 | Erro mencionando JDK/Java ou `toolchain` | Em **Settings > Build, Execution, Deployment > Build Tools > Gradle**, deixe o **Gradle JDK** em **JDK 25** (se não houver, use **Download JDK...** e escolha a versão 25). Depois faça o Sync. |
 | `Failed to find target with hash string 'android-37'` ou pedido para aceitar licenças do SDK | Abra **Tools > SDK Manager**, marque **Android 37** na aba *SDK Platforms*, clique em **Apply** e aceite as licenças. Depois faça o Sync. |
+| `Permission denied` ao rodar `./gradlew` (Linux/macOS) | Dê permissão de execução ao script com `chmod +x gradlew` e rode de novo. |
 | `SDK location not found` (só pelo terminal) | Defina `ANDROID_HOME` como mostrado em [Pelo terminal](#pelo-terminal-opcional), ou abra o projeto uma vez no Android Studio. |
 | O botão **Run ▶** está desabilitado ou não há dispositivo | Crie um emulador em **Tools > Device Manager > Create Virtual Device** com Android 13 (API 33) ou superior. |
 
