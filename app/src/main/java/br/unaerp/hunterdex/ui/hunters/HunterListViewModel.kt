@@ -8,25 +8,56 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import br.unaerp.hunterdex.HunterDexApplication
 import br.unaerp.hunterdex.data.HunterRepository
 import br.unaerp.hunterdex.data.model.Hunter
+import br.unaerp.hunterdex.data.model.NenType
 import br.unaerp.hunterdex.ui.UiState
+import java.text.Normalizer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
  * ViewModel da lista de hunters.
  *
- * Expõe o estado da tela como [StateFlow] e carrega os dados numa coroutine
- * presa ao [viewModelScope], que é cancelada automaticamente quando a tela sai da pilha.
+ * Guarda a lista completa carregada do repositório, o texto da busca e o tipo de Nen
+ * selecionado. O [uiState] combina os três com `combine`, então qualquer mudança
+ * na busca ou no filtro gera a lista filtrada de novo automaticamente.
  */
 class HunterListViewModel(
     private val repository: HunterRepository,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<UiState<List<Hunter>>>(UiState.Loading)
-    val uiState: StateFlow<UiState<List<Hunter>>> = _uiState.asStateFlow()
+    /** Resultado do carregamento, sem nenhum filtro aplicado. */
+    private val loadState = MutableStateFlow<UiState<List<Hunter>>>(UiState.Loading)
+
+    // A busca fica num StateFlow próprio, atualizado na hora, para o TextField não "perder" letras.
+    private val _query = MutableStateFlow("")
+    val query: StateFlow<String> = _query.asStateFlow()
+
+    /** Tipo de Nen escolhido nos chips. `null` significa "Todos". */
+    private val _selectedNen = MutableStateFlow<NenType?>(null)
+    val selectedNen: StateFlow<NenType?> = _selectedNen.asStateFlow()
+
+    /**
+     * Estado exibido pela tela. Em [UiState.Success] a lista já vem filtrada e pode estar
+     * vazia (nenhum resultado para a busca); [UiState.Empty] fica só para quando não há
+     * nenhum hunter cadastrado.
+     */
+    val uiState: StateFlow<UiState<List<Hunter>>> =
+        combine(loadState, _query, _selectedNen) { state, query, nen ->
+            when (state) {
+                is UiState.Success -> UiState.Success(state.data.filterBy(query, nen))
+                else -> state
+            }
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = UiState.Loading,
+        )
 
     init {
         loadHunters()
@@ -34,8 +65,8 @@ class HunterListViewModel(
 
     fun loadHunters() {
         viewModelScope.launch {
-            _uiState.value = UiState.Loading
-            _uiState.value = try {
+            loadState.value = UiState.Loading
+            loadState.value = try {
                 val hunters = repository.getHunters()
                 if (hunters.isEmpty()) UiState.Empty else UiState.Success(hunters)
             } catch (e: CancellationException) {
@@ -44,6 +75,15 @@ class HunterListViewModel(
                 UiState.Error("Não foi possível carregar os hunters.")
             }
         }
+    }
+
+    fun onQueryChange(query: String) {
+        _query.value = query
+    }
+
+    /** Seleciona o tipo de Nen; `null` volta para "Todos". */
+    fun onNenSelected(nenType: NenType?) {
+        _selectedNen.value = nenType
     }
 
     companion object {
@@ -56,3 +96,24 @@ class HunterListViewModel(
         }
     }
 }
+
+/**
+ * Filtra pelo tipo de Nen e pelo texto digitado. A busca olha o nome e a afiliação,
+ * sem diferenciar maiúsculas de minúsculas nem acentos ("netero" encontra "Netero").
+ */
+internal fun List<Hunter>.filterBy(query: String, nenType: NenType?): List<Hunter> {
+    val term = query.trim().normalizedForSearch()
+    return filter { hunter ->
+        val matchesNen = nenType == null || hunter.nenType == nenType
+        val matchesQuery = term.isEmpty() ||
+            hunter.name.normalizedForSearch().contains(term) ||
+            hunter.affiliation?.normalizedForSearch()?.contains(term) == true
+        matchesNen && matchesQuery
+    }
+}
+
+/** Remove acentos e deixa em minúsculas. */
+private fun String.normalizedForSearch(): String =
+    Normalizer.normalize(this, Normalizer.Form.NFD)
+        .replace(Regex("\\p{Mn}+"), "")
+        .lowercase()

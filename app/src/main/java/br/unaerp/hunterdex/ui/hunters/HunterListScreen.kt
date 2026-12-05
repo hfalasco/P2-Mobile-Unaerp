@@ -11,13 +11,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -25,8 +30,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -42,6 +49,7 @@ import br.unaerp.hunterdex.ui.components.LoadingMessage
 import br.unaerp.hunterdex.ui.components.NenBadge
 import br.unaerp.hunterdex.ui.theme.FavoriteYellow
 import br.unaerp.hunterdex.ui.theme.HunterDexTheme
+import br.unaerp.hunterdex.ui.theme.color
 
 /** Versão "com estado": pega o estado do ViewModel e repassa para a versão sem estado. */
 @Composable
@@ -51,8 +59,14 @@ fun HunterListScreen(
     onFavoritesClick: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val query by viewModel.query.collectAsStateWithLifecycle()
+    val selectedNen by viewModel.selectedNen.collectAsStateWithLifecycle()
     HunterListContent(
         uiState = uiState,
+        query = query,
+        selectedNen = selectedNen,
+        onQueryChange = viewModel::onQueryChange,
+        onNenSelected = viewModel::onNenSelected,
         onRetry = viewModel::loadHunters,
         onHunterClick = onHunterClick,
         onFavoritesClick = onFavoritesClick,
@@ -63,6 +77,10 @@ fun HunterListScreen(
 @Composable
 fun HunterListContent(
     uiState: UiState<List<Hunter>>,
+    query: String,
+    selectedNen: NenType?,
+    onQueryChange: (String) -> Unit,
+    onNenSelected: (NenType?) -> Unit,
     onRetry: () -> Unit,
     onHunterClick: (Int) -> Unit,
     onFavoritesClick: () -> Unit,
@@ -93,10 +111,89 @@ fun HunterListContent(
                 is UiState.Loading -> LoadingMessage("Carregando hunters...")
                 is UiState.Empty -> CenteredMessage("Nenhum hunter encontrado.")
                 is UiState.Error -> ErrorMessage(uiState.message, onRetry)
-                is UiState.Success -> HunterList(uiState.data, onHunterClick)
+                is UiState.Success -> Column(modifier = Modifier.fillMaxSize()) {
+                    SearchField(query = query, onQueryChange = onQueryChange)
+                    NenFilterRow(selected = selectedNen, onSelected = onNenSelected)
+                    if (uiState.data.isEmpty()) {
+                        CenteredMessage("Nenhum hunter corresponde à busca.")
+                    } else {
+                        HunterList(uiState.data, onHunterClick)
+                    }
+                }
             }
         }
     }
+}
+
+@Composable
+private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        placeholder = { Text("Buscar por nome ou afiliação") },
+        leadingIcon = {
+            Icon(painter = painterResource(R.drawable.ic_search), contentDescription = null)
+        },
+        trailingIcon = {
+            // O botão de limpar só aparece quando há algo digitado.
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_close),
+                        contentDescription = "Limpar busca",
+                    )
+                }
+            }
+        },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+    )
+}
+
+/**
+ * Chips de filtro em uma [LazyRow] que rola na horizontal: "Todos" e um chip para cada
+ * tipo de Nen. Tocar no chip já selecionado volta para "Todos".
+ */
+@Composable
+private fun NenFilterRow(selected: NenType?, onSelected: (NenType?) -> Unit) {
+    LazyRow(
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item(key = "todos") {
+            NenFilterChip(
+                label = "Todos",
+                selected = selected == null,
+                accent = MaterialTheme.colorScheme.primary,
+                onClick = { onSelected(null) },
+            )
+        }
+        items(NenType.entries, key = { it.name }) { nenType ->
+            NenFilterChip(
+                label = nenType.label,
+                selected = selected == nenType,
+                accent = nenType.color,
+                onClick = { onSelected(if (selected == nenType) null else nenType) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun NenFilterChip(label: String, selected: Boolean, accent: Color, onClick: () -> Unit) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = accent.copy(alpha = 0.18f),
+            selectedLabelColor = accent,
+        ),
+    )
 }
 
 @Composable
@@ -171,6 +268,10 @@ private fun HunterListPreview() {
                     Hunter(2, "Meruem", null, null, "Formigas Quimera", "Rei das Formigas Quimera."),
                 )
             ),
+            query = "",
+            selectedNen = null,
+            onQueryChange = {},
+            onNenSelected = {},
             onRetry = {},
             onHunterClick = {},
             onFavoritesClick = {},
