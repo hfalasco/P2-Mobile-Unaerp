@@ -48,8 +48,8 @@ app/src/main/java/br/unaerp/hunterdex/
 
 ## Pré-requisitos
 
-- **Android Studio** na versão estável mais recente (o projeto usa Android Gradle Plugin 9.4 e Gradle 9.9;
-  versões antigas do Android Studio não abrem o projeto).
+- **Android Studio Panda 2 (2025.3.2) ou mais novo** (o projeto usa Android Gradle Plugin 9.1 e Gradle 9.9;
+  versões mais antigas do Android Studio não abrem o projeto).
 - **JDK 25** — o projeto já configura o Gradle para rodar com JDK 25
   (`gradle/gradle-daemon-jvm.properties`). Se ele não estiver instalado, o Gradle baixa automaticamente.
 - **Android SDK Platform 37** (compileSdk/targetSdk 37), instalado pelo **SDK Manager** do Android Studio.
