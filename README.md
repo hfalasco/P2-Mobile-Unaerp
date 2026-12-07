@@ -16,6 +16,12 @@ com arquitetura **MVVM** e navegação com **Navigation 3** em uma única `Activ
 - Hexágono do Nen no detalhe: desenhado com `Canvas`, mostra os seis tipos e quanto o personagem
   aproveita de cada um (100% no próprio tipo, 80% nos vizinhos, 60% a duas casas e 40% no oposto).
   O polígono cresce a partir do centro com `Animatable`, e o TalkBack lê as porcentagens.
+- Teste de Nen (botão "Teste de Nen" na lista): 7 perguntas de personalidade, com as alternativas
+  embaralhadas a cada tentativa e transição animada entre as perguntas (`AnimatedContent`). No fim,
+  a Adivinhação da Água mostra um copo desenhado com `Canvas` que reage conforme o tipo: transborda
+  (Intensificação), forma bolhas (Transformação), muda de cor (Emissão), cria cristais
+  (Materialização), faz a folha girar (Manipulação) ou fica com as cores de todos os tipos
+  (Especialização). Depois aparecem o tipo, o hexágono e os personagens com o mesmo tipo.
 - Favoritos: a estrela no detalhe salva o personagem no arquivo `favorites.json`, no armazenamento
   interno do app (**serialização**). Ao abrir o app, o arquivo é lido de volta (**desserialização**)
   e a tela de Favoritos lista os personagens salvos, com estado vazio quando não há nenhum.
@@ -35,6 +41,7 @@ app/src/main/java/br/unaerp/hunterdex/
 ├── data/
 │   ├── model/                 # Hunter, FavoriteHunter e enum NenType (@Serializable)
 │   ├── HunterRepository.kt    # Lê e desserializa hunters.json em Dispatchers.IO
+│   ├── NenQuiz.kt             # Perguntas do Teste de Nen e a regra que escolhe o resultado
 │   └── FavoritesRepository.kt # Lê/grava favorites.json (encode/decode) em Dispatchers.IO
 └── ui/
     ├── UiState.kt             # Loading / Empty / Error / Success
@@ -42,6 +49,7 @@ app/src/main/java/br/unaerp/hunterdex/
     ├── components/            # Componentes reaproveitados (avatar, badge de Nen, hexágono, estados)
     ├── hunters/               # Telas de lista e detalhe + seus ViewModels
     ├── favorites/             # Tela de favoritos + FavoritesViewModel
+    ├── quiz/                  # Teste de Nen, NenQuizViewModel e o copo da Adivinhação da Água
     └── theme/                 # Cores e tema Material 3
 ```
 
@@ -91,7 +99,7 @@ export ANDROID_HOME="$HOME/Android/Sdk"      # macOS: $HOME/Library/Android/sdk
 
 O APK fica em `app/build/outputs/apk/debug/app-debug.apk`.
 
-Para rodar os testes unitários (regra de afinidade do hexágono do Nen):
+Para rodar os testes unitários (afinidade do hexágono do Nen e resultado do Teste de Nen):
 
 ```powershell
 .\gradlew.bat testDebugUnitTest
@@ -113,9 +121,9 @@ Para rodar os testes unitários (regra de afinidade do hexágono do Nen):
 
 | Requisito | Onde |
 | --- | --- |
-| 3+ telas em Compose, sem XML de layout | `HunterListScreen`, `HunterDetailScreen`, `FavoritesScreen` (não existe `res/layout`) |
+| 3+ telas em Compose, sem XML de layout | `HunterListScreen`, `HunterDetailScreen`, `FavoritesScreen`, `NenQuizScreen` (não existe `res/layout`) |
 | `LazyColumn` / `LazyRow` | Lista de hunters e de favoritos (`LazyColumn`); chips de tipo de Nen (`LazyRow`) |
-| ViewModel | `HunterListViewModel`, `HunterDetailViewModel`, `FavoritesViewModel` (estado em `StateFlow`) |
+| ViewModel | `HunterListViewModel`, `HunterDetailViewModel`, `FavoritesViewModel`, `NenQuizViewModel` (estado em `StateFlow`) |
 | Coroutines | Leitura de `hunters.json` e leitura/gravação de `favorites.json` em `Dispatchers.IO`, chamadas no `viewModelScope` |
 | Feedback de estados | `UiState` (Loading / Empty / Error / Success) tratado com `when` em todas as telas |
 | Navigation 3, uma Activity | `MainActivity` + `ui/navigation/AppNavigation.kt` (`NavDisplay` e rotas `NavKey`) |

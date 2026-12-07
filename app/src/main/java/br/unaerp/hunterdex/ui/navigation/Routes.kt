@@ -17,3 +17,7 @@ data class HunterDetailRoute(val hunterId: Int) : NavKey
 /** Lista de personagens favoritos, salvos em arquivo JSON. */
 @Serializable
 data object FavoritesRoute : NavKey
+
+/** Teste de personalidade que descobre o tipo de Nen do usuário. */
+@Serializable
+data object NenQuizRoute : NavKey

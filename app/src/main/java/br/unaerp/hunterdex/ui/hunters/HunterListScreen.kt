@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -59,6 +60,7 @@ fun HunterListScreen(
     viewModel: HunterListViewModel,
     onHunterClick: (Int) -> Unit,
     onFavoritesClick: () -> Unit,
+    onQuizClick: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
@@ -72,6 +74,7 @@ fun HunterListScreen(
         onRetry = viewModel::loadHunters,
         onHunterClick = onHunterClick,
         onFavoritesClick = onFavoritesClick,
+        onQuizClick = onQuizClick,
     )
 }
 
@@ -86,9 +89,21 @@ fun HunterListContent(
     onRetry: () -> Unit,
     onHunterClick: (Int) -> Unit,
     onFavoritesClick: () -> Unit,
+    onQuizClick: () -> Unit,
 ) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = onQuizClick,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                text = { Text("Teste de Nen") },
+                icon = {
+                    Icon(painter = painterResource(R.drawable.ic_nen_hexagon), contentDescription = null)
+                },
+            )
+        },
         topBar = {
             TopAppBar(
                 title = { Text("HunterDex") },
@@ -205,7 +220,8 @@ private fun NenFilterChip(label: String, selected: Boolean, accent: Color, onCli
 private fun HunterList(hunters: List<Hunter>, onHunterClick: (Int) -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        // Espaço extra embaixo para o último card não ficar escondido atrás do botão "Teste de Nen".
+        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(hunters, key = { it.id }) { hunter ->
@@ -280,6 +296,7 @@ private fun HunterListPreview() {
             onRetry = {},
             onHunterClick = {},
             onFavoritesClick = {},
+            onQuizClick = {},
         )
     }
 }

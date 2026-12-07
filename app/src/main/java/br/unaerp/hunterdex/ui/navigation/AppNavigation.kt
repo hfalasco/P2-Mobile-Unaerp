@@ -13,6 +13,8 @@ import br.unaerp.hunterdex.ui.hunters.HunterDetailScreen
 import br.unaerp.hunterdex.ui.hunters.HunterDetailViewModel
 import br.unaerp.hunterdex.ui.hunters.HunterListScreen
 import br.unaerp.hunterdex.ui.hunters.HunterListViewModel
+import br.unaerp.hunterdex.ui.quiz.NenQuizScreen
+import br.unaerp.hunterdex.ui.quiz.NenQuizViewModel
 
 /**
  * Grafo de navegação do app com Navigation 3.
@@ -38,6 +40,14 @@ fun AppNavigation() {
                     viewModel = viewModel(factory = HunterListViewModel.Factory),
                     onHunterClick = { hunterId -> backStack.add(HunterDetailRoute(hunterId)) },
                     onFavoritesClick = { backStack.add(FavoritesRoute) },
+                    onQuizClick = { backStack.add(NenQuizRoute) },
+                )
+            }
+            entry<NenQuizRoute> {
+                NenQuizScreen(
+                    viewModel = viewModel(factory = NenQuizViewModel.Factory),
+                    onBack = { backStack.removeLastOrNull() },
+                    onHunterClick = { hunterId -> backStack.add(HunterDetailRoute(hunterId)) },
                 )
             }
             entry<FavoritesRoute> {
