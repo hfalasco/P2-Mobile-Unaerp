@@ -46,6 +46,7 @@ import br.unaerp.hunterdex.ui.components.ErrorMessage
 import br.unaerp.hunterdex.ui.components.HunterAvatar
 import br.unaerp.hunterdex.ui.components.LoadingMessage
 import br.unaerp.hunterdex.ui.components.NenBadge
+import br.unaerp.hunterdex.ui.components.NenHexagon
 import br.unaerp.hunterdex.ui.theme.FavoriteYellow
 import br.unaerp.hunterdex.ui.theme.HunterDexTheme
 import br.unaerp.hunterdex.ui.theme.color
@@ -168,6 +169,8 @@ private fun HunterDetails(hunter: Hunter) {
                 text = hunter.nenType?.summary
                     ?: "O tipo de Nen deste personagem ainda não foi revelado na história.",
             )
+
+            hunter.nenType?.let { NenHexagonSection(it) }
         }
     }
 }
@@ -228,6 +231,27 @@ private fun Section(title: String, text: String) {
         Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
         Text(text, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/** Card com o hexágono do Nen e uma explicação curta de como lê-lo. */
+@Composable
+private fun NenHexagonSection(nenType: NenType) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text("Hexágono do Nen", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "Quanto da própria força o personagem aproveita em cada tipo. " +
+                    "Quanto mais longe do seu tipo no hexágono, menor o aproveitamento.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            NenHexagon(nenType)
+        }
     }
 }
 

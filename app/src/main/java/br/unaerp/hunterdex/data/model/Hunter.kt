@@ -58,4 +58,29 @@ enum class NenType(val label: String, val summary: String) {
         "Especialização",
         "Habilidades únicas que não se encaixam em nenhum outro tipo.",
     ),
+    ;
+
+    /**
+     * Quanto (em %) um usuário deste tipo aproveita da sua força ao usar o tipo [other].
+     *
+     * Segue a regra do hexágono do Nen: 100% no próprio tipo, 80% nos vizinhos,
+     * 60% nos que estão a duas casas e 40% no tipo oposto.
+     */
+    fun affinityWith(other: NenType): Int {
+        val diff = Math.floorMod(hexagonOrder.indexOf(other) - hexagonOrder.indexOf(this), hexagonOrder.size)
+        val distance = minOf(diff, hexagonOrder.size - diff)
+        return 100 - distance * 20
+    }
+
+    companion object {
+        /** Ordem dos tipos no hexágono, em sentido horário a partir do topo. */
+        val hexagonOrder = listOf(
+            INTENSIFICACAO,
+            TRANSFORMACAO,
+            MATERIALIZACAO,
+            ESPECIALIZACAO,
+            MANIPULACAO,
+            EMISSAO,
+        )
+    }
 }

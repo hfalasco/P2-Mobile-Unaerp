@@ -13,6 +13,9 @@ com arquitetura **MVVM** e navegação com **Navigation 3** em uma única `Activ
   com chips em uma `LazyRow`. O `HunterListViewModel` junta a lista, a busca e o filtro com `combine`.
 - Tela de detalhe do personagem (idade, afiliação, descrição e explicação do seu tipo de Nen),
   aberta pelo Navigation 3 passando o id do personagem dentro da rota `HunterDetailRoute`.
+- Hexágono do Nen no detalhe: desenhado com `Canvas`, mostra os seis tipos e quanto o personagem
+  aproveita de cada um (100% no próprio tipo, 80% nos vizinhos, 60% a duas casas e 40% no oposto).
+  O polígono cresce a partir do centro com `Animatable`, e o TalkBack lê as porcentagens.
 - Favoritos: a estrela no detalhe salva o personagem no arquivo `favorites.json`, no armazenamento
   interno do app (**serialização**). Ao abrir o app, o arquivo é lido de volta (**desserialização**)
   e a tela de Favoritos lista os personagens salvos, com estado vazio quando não há nenhum.
@@ -36,7 +39,7 @@ app/src/main/java/br/unaerp/hunterdex/
 └── ui/
     ├── UiState.kt             # Loading / Empty / Error / Success
     ├── navigation/            # Rotas (NavKey) e NavDisplay do Navigation 3
-    ├── components/            # Componentes reaproveitados (avatar, badge de Nen, estados)
+    ├── components/            # Componentes reaproveitados (avatar, badge de Nen, hexágono, estados)
     ├── hunters/               # Telas de lista e detalhe + seus ViewModels
     ├── favorites/             # Tela de favoritos + FavoritesViewModel
     └── theme/                 # Cores e tema Material 3
@@ -87,6 +90,12 @@ export ANDROID_HOME="$HOME/Android/Sdk"      # macOS: $HOME/Library/Android/sdk
 ```
 
 O APK fica em `app/build/outputs/apk/debug/app-debug.apk`.
+
+Para rodar os testes unitários (regra de afinidade do hexágono do Nen):
+
+```powershell
+.\gradlew.bat testDebugUnitTest
+```
 
 ## ⚠️ Deu erro? Soluções
 
